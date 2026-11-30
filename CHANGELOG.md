@@ -4,6 +4,10 @@ All notable changes to Ligature. Versions follow [Semantic Versioning](https://s
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.22.0] - 2026-11-30
+
+- **Resizable properties panel:** drag the gap between the canvas and the panel; Ligature remembers the width.
+
 ## [0.21.0] - 2026-11-30
 
 - **Export the logical schema.** On the SQL page, the new export button copies the logical schema (underlined keys stay underlined when pasted into Word or Google Docs) or saves it as a PDF, a web page or plain text.
