@@ -357,4 +357,5 @@ MESSAGES = {
     'Text': 'Текст',
     'Save the logical schema': 'Сохранить логическую схему',
     'logical schema': 'логическая схема',
+    'ER and UML class diagrams, with SQL': 'Диаграммы ER и UML-классов, с SQL',
 }
