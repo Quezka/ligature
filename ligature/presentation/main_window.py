@@ -32,6 +32,23 @@ OPEN_FILTER = N_("Diagrams")
 PNG_MIME = "image/png"
 
 
+def _pdf(document_html: str) -> bytes:
+    """An A4 PDF of an HTML page (the logical schema)."""
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QMarginsF
+    from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(QIODevice.WriteOnly)
+    writer = QPdfWriter(buffer)
+    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Portrait, QMarginsF(18, 18, 18, 18),
+                                     QPageLayout.Millimeter))
+    doc = QTextDocument()
+    doc.setHtml(document_html)
+    doc.print_(writer)
+    buffer.close()
+    return bytes(data)
+
+
 def _filters(*pairs) -> str:
     return ";;".join(f"{_(name)} ({pattern})" for name, pattern in pairs)
 
@@ -132,6 +149,7 @@ class MainWindow(QMainWindow):
         self.diagram.exportRequested.connect(self.export)
         self.diagram.problem.connect(lambda text: QMessageBox.warning(self, _("Ligature"), text))
         self.sql.saveRequested.connect(self.save_sql)
+        self.sql.logicalRequested.connect(self.save_logical)
         self.updater = UpdateChecker(services, self)  # not `update`: that's QWidget's
         self._shortcuts()
 
@@ -321,6 +339,28 @@ class MainWindow(QMainWindow):
             _filters((N_("SQL script"), "*.sql")))
         if path:
             self._run(lambda: self.editor.export(path, text.encode("utf-8")))
+
+    def save_logical(self, kind: str):
+        from .views.sql import logical_document, logical_text
+        schema = self.sql._schema
+        if schema is None:
+            return
+        stem = self.editor.diagram().title or "schema"
+        title = _("Logical schema: {name}").format(name=stem)
+        names = {"pdf": (N_("PDF document"), "*.pdf"), "html": (N_("Web page"), "*.html"),
+                 "txt": (N_("Text"), "*.txt")}
+        path, _chosen = QFileDialog.getSaveFileName(
+            self, _("Save the logical schema"), str(Path(self._folder()) / f"{stem} - {_('logical schema')}.{kind}"),
+            _filters(names[kind]))
+        if not path:
+            return
+        if kind == "txt":
+            data = logical_text(schema).encode("utf-8")
+        elif kind == "html":
+            data = logical_document(schema, title).encode("utf-8")
+        else:
+            data = _pdf(logical_document(schema, title))
+        self._run(lambda: self.editor.export(path, data))
 
     # ---- recent files -----------------------------------------------------------------
 

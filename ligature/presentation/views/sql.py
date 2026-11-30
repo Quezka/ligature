@@ -5,7 +5,8 @@ import html
 
 from PySide6.QtCore import QRegularExpression, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QSyntaxHighlighter, QTextCharFormat
-from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QTextBrowser
+from PySide6.QtCore import QMimeData
+from PySide6.QtWidgets import QHBoxLayout, QMenu, QPlainTextEdit, QTextBrowser, QToolButton
 
 from ...application.records import SchemaRecord
 from ...application.services import Services
@@ -66,6 +67,7 @@ class SqlHighlighter(QSyntaxHighlighter):
 
 class SqlPage(Page):
     saveRequested = Signal(str)  # the SQL text
+    logicalRequested = Signal(str)  # export the logical schema: "pdf" | "html" | "txt"
 
     def __init__(self, services: Services, parent=None):
         super().__init__(parent)
@@ -80,7 +82,18 @@ class SqlPage(Page):
         copy.clicked.connect(lambda: QGuiApplication.clipboard().setText(self.sql.toPlainText()))
         save = button(_("Save as .sql…"), "save")
         save.clicked.connect(lambda: self.saveRequested.emit(self.sql.toPlainText()))
-        self.add_actions(self.dialect, copy, save)
+        logical_export = QToolButton(objectName="icon", toolTip=_("Export the logical schema"))
+        logical_export.setPopupMode(QToolButton.InstantPopup)
+        logical_export.setCursor(Qt.PointingHandCursor)
+        theme.set_icon(logical_export, "download", "muted")
+        menu = QMenu(logical_export)
+        menu.addAction(_("Copy the logical schema"), self.copy_logical)
+        menu.addSeparator()
+        for text, kind in ((_("Logical schema as PDF…"), "pdf"), (_("Logical schema as web page…"), "html"),
+                           (_("Logical schema as text…"), "txt")):
+            menu.addAction(text, lambda k=kind: self.logicalRequested.emit(k))
+        logical_export.setMenu(menu)
+        self.add_actions(self.dialect, logical_export, copy, save)
 
         logical = Card(_("Logical schema"))
         self.schema = QTextBrowser(objectName="code")
@@ -108,7 +121,8 @@ class SqlPage(Page):
                              "see its tables here."), "hint")
         self.empty.setAlignment(Qt.AlignCenter)
         self.root.addWidget(self.empty, 1)
-        self.cards = (logical, statements, self.dialect, copy, save)
+        self.cards = (logical, statements, self.dialect, logical_export, copy, save)
+        self._schema: SchemaRecord | None = None
 
     def refresh(self):
         editor = self.services.editor
@@ -119,6 +133,7 @@ class SqlPage(Page):
         if not er:
             return
         schema = editor.schema(self.dialect.value())
+        self._schema = schema
         self.sql.setPlainText(schema.sql or "")
         self.schema.setHtml(logical_html(schema))
         self.issues.setText("\n".join("• " + _(ISSUES[i.kind]).format(subject=i.subject)
@@ -126,9 +141,47 @@ class SqlPage(Page):
         self.issues.setVisible(bool(schema.issues))
 
 
-def logical_html(schema: SchemaRecord) -> str:
+    def copy_logical(self):
+        """Rich text (underlines kept when pasted into Word / Docs) + plain text."""
+        if self._schema is None:
+            return
+        data = QMimeData()
+        data.setHtml(logical_html(self._schema, printable=True))
+        data.setText(logical_text(self._schema))
+        QGuiApplication.clipboard().setMimeData(data)
+
+
+def logical_text(schema: SchemaRecord) -> str:
+    """Plain text: primary key in _underscores_, foreign key with *, ? = may be empty."""
+    lines = []
+    for table in schema.tables:
+        columns = []
+        for c in table.columns:
+            name = c.name + ("*" if c.foreign else "")
+            if c.primary:
+                name = f"_{name}_"
+            columns.append(name + ("?" if c.nullable else ""))
+        lines.append(f"{table.name}({', '.join(columns)})")
+    refs = [f"{t.name}.{', '.join(r.columns)} -> {r.table}.{', '.join(r.references)}"
+            for t in schema.tables for r in t.references]
+    if refs:
+        lines += [""] + refs
+    return "\n".join(lines) + "\n"
+
+
+def logical_document(schema: SchemaRecord, title: str) -> str:
+    """A whole page (for the .html export and the PDF): black on white, whatever the theme."""
+    key = _("Underlined: primary key. Italics with *: foreign key. ? may be empty.")
+    return (f"<html><head><meta charset='utf-8'><title>{html.escape(title)}</title></head>"
+            f"<body style='font-family: sans-serif; font-size: 13pt'>"
+            f"<h2>{html.escape(title)}</h2>{logical_html(schema, printable=True)}"
+            f"<p style='color:#555; font-size: 10pt'>{html.escape(key)}</p></body></html>")
+
+
+def logical_html(schema: SchemaRecord, printable: bool = False) -> str:
     """Studente(<u>matricola</u>, nome, <i>id_classe*</i>) — as written in class."""
     t = theme.current()
+    muted = "#555555" if printable else t.muted
     if not schema.tables:
         return f"<p style='color:{t.faint}'>{html.escape(_('No entities yet.'))}</p>"
     lines = []
@@ -151,6 +204,6 @@ def logical_html(schema: SchemaRecord) -> str:
             refs.append(f"{html.escape(table.name)}.{html.escape(', '.join(ref.columns))} → "
                         f"{html.escape(ref.table)}.{html.escape(', '.join(ref.references))}")
     if refs:
-        lines.append(f"<p style='color:{t.muted};margin-top:14px'>"
+        lines.append(f"<p style='color:{muted};margin-top:14px'>"
                      + "<br>".join(refs) + "</p>")
     return "".join(lines)
