@@ -141,9 +141,9 @@ class DiagramPage(Page):
         canvas.body.addWidget(line)
         canvas.body.addWidget(self.view, 1)
         self.panel = PropertiesPanel(services)
-        body = self.body = QHBoxLayout()
-        body.setSpacing(14)
-        body.addWidget(canvas, 1)
+        from quezka_ui.widgets import Split
+        body = self.body = Split("ligature-properties")  # canvas | properties: drag the gap (remembered)
+        body.add(canvas, 1)
         self.panel_holder = QWidget()
         column = QVBoxLayout(self.panel_holder)
         column.setContentsMargins(0, 0, 0, 0)
@@ -152,8 +152,8 @@ class DiagramPage(Page):
         close.clicked.connect(lambda: self.show_panel(False))
         column.addWidget(close, 0, Qt.AlignRight)
         column.addWidget(self.panel, 1)
-        body.addWidget(self.panel_holder)
-        self.root.addLayout(body, 1)
+        body.add(self.panel_holder, size=self.PANEL_WIDTH)
+        self.root.addWidget(body, 1)
 
         # ---- wiring ---------------------------------------------------------------------
         self.scene.selectionChanged.connect(self._selection_changed)
@@ -228,11 +228,13 @@ class DiagramPage(Page):
         if floating != self.floating:
             self.floating = floating
             if floating:
-                self.body.removeWidget(self.panel_holder)
+                self.panel_holder.setParent(self)  # out of the splitter, over the canvas
                 self.show_panel(False)
             else:
-                self.panel.setFixedWidth(self.PANEL_WIDTH)
+                self.panel.setMinimumWidth(300)
+                self.panel.setMaximumWidth(16777215)
                 self.body.addWidget(self.panel_holder)
+                self.body.setSizes([max(0, self.body.width() - self.PANEL_WIDTH), self.PANEL_WIDTH])
         if floating:
             m = self.root.contentsMargins()
             width = min(self.PANEL_WIDTH, self.width() - m.left() - m.right())

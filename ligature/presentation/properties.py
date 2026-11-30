@@ -682,7 +682,7 @@ class PropertiesPanel(QScrollArea):
         self.services = services
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setFixedWidth(410)
+        self.setMinimumWidth(300)  # beside the canvas the user widens it (Split); floating sets its own width
         self.stack = QStackedWidget()
         self.stack.setObjectName("card")
         self.stack.setAttribute(Qt.WA_StyledBackground, True)
