@@ -4,6 +4,10 @@ All notable changes to Ligature. Versions follow [Semantic Versioning](https://s
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.22.1] - 2026-11-30
+
+- **Start-up screen:** a card in the app's colour with its icon, version and progress shows while it opens, like Quire's. (Suite kit 0.17.0.)
+
 ## [0.22.0] - 2026-11-30
 
 - **Resizable properties panel:** drag the gap between the canvas and the panel; Ligature remembers the width.
