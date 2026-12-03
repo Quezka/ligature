@@ -4,6 +4,12 @@ All notable changes to Ligature. Versions follow [Semantic Versioning](https://s
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.23.0] - 2026-12-04
+
+- **Ligature is now written in Rust.** Same diagrams, same files: `.ligature` files and the PNG/SVG pictures Ligature saved before open as they are, and the SQL it writes is the same, word for word, in all four dialects. Your recent files carry over.
+- Everything is still there: Chen and crow's foot ER diagrams, UML class diagrams, generalisations, the properties panel, alignment guides, the SQL page with the logical schema, exports to PNG, SVG and PDF, and "Copy as picture" for notes.
+- Updates now come through Quay.
+
 ## [0.22.1] - 2026-11-30
 
 - **Start-up screen:** a card in the app's colour with its icon, version and progress shows while it opens, like Quire's. (Suite kit 0.17.0.)

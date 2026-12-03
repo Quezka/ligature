@@ -1,7 +1,9 @@
 # Ligature
 
 ER and UML class diagrams for school, with the SQL they make. Free software (GPL-3.0-or-later)
-for Linux and Windows.
+for Linux and Windows. Since 0.23 the app is written in Rust in
+[suite-rs](https://github.com/Quezka/suite-rs) (`crates/ligature`); this repository holds its packaging and
+releases, and the Python version (frozen at 0.22) in `ligature/`.
 
 - **ER diagrams** in Chen or crow's foot notation, switchable at any time.
 - **SQL** from your ER diagram: the logical schema and `CREATE TABLE` statements for MySQL,
