@@ -22,11 +22,18 @@ for Windows.
 
 ## Run from source
 
+Ligature is written in Rust. The code lives in [suite-rs](https://github.com/Quezka/suite-rs) (`crates/ligature`), with the
+rest of the suite; this repository holds the release builds, which CI makes from the suite-rs commit in
+`suite-rs.ref`, and the frozen Python version in `ligature/`, kept only as the reference for file compatibility.
+
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -e . pytest
-.venv/bin/ligature --demo      # opens a sample ER diagram
-.venv/bin/python -m pytest -q  # tests (QT_QPA_PLATFORM=offscreen without a display)
+git clone https://github.com/Quezka/suite-rs && cd suite-rs
+cargo run --release -p ligature -- --demo
+cargo test -p ligature
 ```
+
+Releases (Linux `.deb`, Windows setup) are on the [releases page](https://github.com/Quezka/ligature/releases), or
+install and update Ligature with Quay.
 
 ## Architecture
 
