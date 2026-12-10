@@ -57,6 +57,7 @@
 
   <!-- Newest first. Every released version needs an entry; tests enforce it. -->
   <releases>
+    <release version="0.23.2" date="2026-12-10"/>
     <release version="0.23.1" date="2026-12-09"/>
     <release version="0.23.0" date="2026-12-04">
       <description><p>Ligature is now written in Rust: same diagrams, same files, same SQL.</p></description>
