@@ -4,6 +4,15 @@ All notable changes to Ligature. Versions follow [Semantic Versioning](https://s
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.24.0] - 2026-12-14
+
+- **A fresh look for every screen.** Bigger text and bigger buttons and click targets, easier to read and to hit.
+- Empty lists and pages now say what goes there and how to add the first item, instead of showing a blank space.
+- Dialog buttons always stay visible, even when the dialog is taller than the window.
+- Every screen fits small laptop screens (1366x768) and narrow windows.
+- Diagram text is easier to read, and the side navigation and toolbars stay steady.
+- Fit shows the whole diagram again (zoom stops at 60%).
+
 ## [0.23.2] - 2026-12-10
 
 - Settings fit narrow windows: the settings column no longer grows wider than the window.
